@@ -1,0 +1,1 @@
+Keep this directory so launchd can open StandardOutPath and StandardErrorPath before the app starts.

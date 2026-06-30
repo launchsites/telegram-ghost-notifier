@@ -1,0 +1,11 @@
+.env
+.venv/
+*.session
+*.session-journal
+__pycache__/
+*.py[cod]
+.DS_Store
+logs/*.log
+macos/build/
+AnimatedSticker.tgs
+launchd/*.local.plist
