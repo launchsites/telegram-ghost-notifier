@@ -410,8 +410,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
     private func postNotification(_ payload: NotificationPayload) {
         let identifier = UUID().uuidString
         let content = UNMutableNotificationContent()
-        content.title = payload.title
-        content.subtitle = payload.subtitle
+        content.title = payload.subtitle.isEmpty ? payload.title : payload.subtitle
+        content.subtitle = ""
         content.body = payload.body
         content.sound = .default
         content.userInfo = [

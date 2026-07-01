@@ -377,8 +377,6 @@ def notification_commands(
     base_without_icon = [
         executable,
         "-title",
-        "Telegram",
-        "-subtitle",
         sender,
         "-message",
         phrase,

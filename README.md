@@ -10,9 +10,8 @@ It logs in to your personal Telegram account with Telegram's MTProto client API 
 - Telegram MTProto client login through Telethon, not the Bot API.
 - Background Python listener managed by the menu-bar app.
 - Native notifications posted by the Swift helper app.
-- Notification title is `Telegram`.
-- Notification subtitle is the sender, group, or channel name.
-- Notification body uses private phrases like:
+- Notification first line is the sender, group, or channel name.
+- Notification second line uses private phrases like:
   - `sent you a message`
   - `sent you a photo`
   - `sent you a video`
