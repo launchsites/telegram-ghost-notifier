@@ -23,6 +23,7 @@ It logs in to your personal Telegram account with Telegram's MTProto client API 
   - `sent you a poll`
 - Click notifications to open Telegram, with best-effort exact chat deep linking.
 - Skips duplicate notifications while the official Telegram app is already running.
+- Skips notifications for Telegram users, groups, and channels you have muted.
 - Removes native-helper notifications from Notification Center after click.
 - Menu status:
   - Connected / Disconnected
@@ -125,6 +126,8 @@ After first login, the app starts the Python listener in the background automati
 4. Send a Telegram message to your account from another account or device.
 5. A native notification should appear without message text.
 6. Click it. Telegram should open, and supported chats should open directly.
+
+Muted Telegram users, groups, and channels should not produce notifications.
 
 ## Open At Login
 

@@ -11,13 +11,14 @@ import socket
 import subprocess
 import sys
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from getpass import getpass
 from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import urlencode
 
 from dotenv import load_dotenv
-from telethon import TelegramClient, events
+from telethon import TelegramClient, events, functions, types
 from telethon.utils import get_peer_id
 from telethon.errors import PhoneCodeInvalidError, SessionPasswordNeededError
 from telethon.tl.custom.message import Message
@@ -203,6 +204,43 @@ def run_osascript_boolean(script: str) -> bool:
         return False
 
     return completed.returncode == 0 and completed.stdout.strip().lower() == "true"
+
+
+def is_mute_active(mute_until: object | None) -> bool:
+    if not mute_until:
+        return False
+
+    if isinstance(mute_until, datetime):
+        expiry = mute_until
+        if expiry.tzinfo is None:
+            expiry = expiry.replace(tzinfo=timezone.utc)
+        return expiry > datetime.now(timezone.utc)
+
+    if isinstance(mute_until, (int, float)):
+        return datetime.fromtimestamp(mute_until, tz=timezone.utc) > datetime.now(timezone.utc)
+
+    return False
+
+
+async def is_event_peer_muted(event: events.NewMessage.Event) -> bool:
+    entity = await event.get_chat()
+    if entity is None:
+        entity = await event.get_sender()
+    if entity is None:
+        return False
+
+    try:
+        input_peer = await event.client.get_input_entity(entity)
+        settings = await event.client(
+            functions.account.GetNotifySettingsRequest(
+                peer=types.InputNotifyPeer(input_peer),
+            )
+        )
+    except Exception as exc:
+        logging.warning("Could not read Telegram mute settings. error_type=%s", type(exc).__name__)
+        return False
+
+    return is_mute_active(getattr(settings, "mute_until", None))
 
 
 def safe_display_name(entity: object | None, fallback: str = "Someone") -> str:
@@ -505,6 +543,10 @@ async def run_listener(config: Config, terminal_notifier_executable: str | None)
         try:
             if is_telegram_running():
                 logging.info("Telegram is running; skipped duplicate notification.")
+                return
+
+            if await is_event_peer_muted(event):
+                logging.info("Telegram peer is muted; skipped notification.")
                 return
 
             context = await resolve_notification_context(event)
